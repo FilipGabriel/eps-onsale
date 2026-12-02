@@ -251,14 +251,14 @@ export default function EvenimentePage() {
 
   useEffect(() => {
     const started = performance.now();
-    const id = setInterval(() => setT((performance.now() - started) / 1000), 500);
+    const id = setInterval(() => setT((performance.now() - started) / 1000), 1000);
     return () => {
       clearInterval(id);
       if (timer.current) clearTimeout(timer.current);
     };
   }, []);
 
-  const all = useMemo(() => buildEvents(t), [t]);
+  const all = useMemo(() => buildEvents(0), []);
   const filtered = all.filter(
     (e) => (cat === "Toate" || e.cat === cat) && (!avail || e.status !== "soldout"),
   );
@@ -280,7 +280,7 @@ export default function EvenimentePage() {
     .sort((a, b) => b.m - a.m);
   const tp = feed[0];
   const tpLongest = Math.max(...tp.poster.split(" ").map((w) => w.length));
-  const feedRest = feed.slice(1, 5);
+  const feedRest = feed.slice(1, 4);
   const ai = sq ? askAi(sq, all, feed) : null;
 
   // Drop-uri
@@ -310,6 +310,10 @@ export default function EvenimentePage() {
 
   // Harta + cererea
   const mapData = useMemo(() => buildMapData(all), [all]);
+  const mapNode = useMemo(
+    () => <RoLiveMap data={mapData} style={{ position: "absolute", inset: 0 }} />,
+    [mapData],
+  );
   const byWatch = all.slice().sort((a, b) => b.wl - a.wl);
   const maxWatch = Math.sqrt(byWatch[0].wl);
   const totalWatch = fmt(all.reduce((acc, e) => acc + e.wl, 0));
@@ -695,7 +699,7 @@ export default function EvenimentePage() {
                 style={{
                   margin: "18px 0 0",
                   maxWidth: 580,
-                  fontSize: 18,
+                  fontSize: 16,
                   lineHeight: 1.5,
                   color: "#C9C3DB",
                 }}
@@ -747,11 +751,10 @@ export default function EvenimentePage() {
 
           {/* BARA AI */}
           <div
+            className="ev-aibar"
             style={{
-              marginTop: 32,
-              height: 76,
+              marginTop: 28,
               boxSizing: "border-box",
-              borderRadius: 999,
               border: "1.5px solid transparent",
               background:
                 "linear-gradient(#120E20,#120E20) padding-box, linear-gradient(90deg,#FF2D95,#8B6CFF 50%,#8FD3FF) border-box",
@@ -779,7 +782,7 @@ export default function EvenimentePage() {
                 outline: "none",
                 color: "#F4F1FA",
                 fontFamily: "inherit",
-                fontSize: 20,
+                fontSize: 17,
                 fontWeight: 500,
               }}
             />
@@ -888,9 +891,9 @@ export default function EvenimentePage() {
                 }}
               >
                 <div
+                  className="ev-poster"
                   style={{
                     position: "relative",
-                    minHeight: 620,
                     borderRadius: 24,
                     overflow: "hidden",
                     background: tp.bg,
@@ -963,7 +966,7 @@ export default function EvenimentePage() {
                       <div className={MONO} style={{ fontSize: 11, letterSpacing: ".18em", color: "#FF7AC0" }}>
                         CEL MAI BUN MATCH PENTRU TINE
                       </div>
-                      <div style={{ marginTop: 14, fontSize: 40, fontWeight: 800, fontStretch: "120%", lineHeight: 1, letterSpacing: "-.01em" }}>
+                      <div style={{ marginTop: 14, fontSize: 28, fontWeight: 800, fontStretch: "120%", lineHeight: 1.05, letterSpacing: "-.01em" }}>
                         {tp.name}
                       </div>
                       <div className={MONO} style={{ marginTop: 12, fontSize: 12, letterSpacing: ".08em", lineHeight: 1.5, color: "#A9A3BE" }}>
@@ -973,8 +976,8 @@ export default function EvenimentePage() {
                     <div
                       style={{
                         position: "relative",
-                        width: 96,
-                        height: 96,
+                        width: 74,
+                        height: 74,
                         flex: "none",
                         borderRadius: "50%",
                         background: `conic-gradient(${PINK} 0 ${tp.m}%, rgba(255,255,255,.08) ${tp.m}% 100%)`,
@@ -993,7 +996,7 @@ export default function EvenimentePage() {
                           justifyContent: "center",
                         }}
                       >
-                        <div style={{ fontSize: 26, fontWeight: 800, fontStretch: "112%", lineHeight: 1 }}>
+                        <div style={{ fontSize: 20, fontWeight: 800, fontStretch: "112%", lineHeight: 1 }}>
                           {tp.m}%
                         </div>
                         <div className={MONO} style={{ marginTop: 4, fontSize: 9, letterSpacing: ".16em", color: "#A9A3BE" }}>
@@ -1152,7 +1155,7 @@ export default function EvenimentePage() {
 
               <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                 <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", padding: "4px 4px 2px" }}>
-                  <div style={{ fontSize: 20, fontWeight: 800, fontStretch: "125%" }}>
+                  <div style={{ fontSize: 17, fontWeight: 800, fontStretch: "125%" }}>
                     ÎNCĂ PENTRU TINE
                   </div>
                   <a href="#evenimente" className={MONO} style={{ fontSize: 11, letterSpacing: ".12em" }}>
@@ -1391,11 +1394,11 @@ export default function EvenimentePage() {
         </section>
 
         {/* LIVE ACUM */}
-        <section className="ev-pad ev-live" style={{ paddingTop: 80, display: "grid", gap: 24, alignItems: "stretch" }}>
+        <section className="ev-pad ev-live" style={{ paddingTop: 56, display: "grid", gap: 24, alignItems: "stretch" }}>
           <div
+            className="ev-hero"
             style={{
               position: "relative",
-              minHeight: 560,
               borderRadius: 32,
               overflow: "hidden",
               background: "linear-gradient(160deg,#1E1446 0%,#150F33 50%,#0D0A1C 100%)",
@@ -1409,7 +1412,6 @@ export default function EvenimentePage() {
                 width: 560,
                 height: 560,
                 background: "radial-gradient(circle, rgba(255,45,149,.5), transparent 65%)",
-                animation: "evDrift1 16s ease-in-out infinite alternate",
               }}
             />
             <Blob
@@ -1419,10 +1421,8 @@ export default function EvenimentePage() {
                 width: 620,
                 height: 460,
                 background: "radial-gradient(circle, rgba(110,76,255,.4), transparent 65%)",
-                animation: "evDrift2 20s ease-in-out infinite alternate",
               }}
             />
-            <HeroRing clip="inset(0 0 50% 0)" />
             <div
               style={{
                 position: "absolute",
@@ -1447,7 +1447,6 @@ export default function EvenimentePage() {
                 }}
               />
             </div>
-            <HeroRing clip="inset(50% 0 0 0)" />
             <div
               style={{
                 position: "absolute",
@@ -1462,7 +1461,7 @@ export default function EvenimentePage() {
               style={{
                 position: "relative",
                 zIndex: 2,
-                minHeight: 560,
+                height: "100%",
                 boxSizing: "border-box",
                 padding: "clamp(20px,3vw,40px) clamp(18px,3.4vw,48px)",
                 display: "flex",
@@ -1509,7 +1508,7 @@ export default function EvenimentePage() {
                     <div className={MONO} style={{ fontSize: 11, letterSpacing: ".16em", textTransform: "uppercase", color: "#A9A3BE" }}>
                       {label}
                     </div>
-                    <div style={{ marginTop: 8, fontSize: 40, fontWeight: 800, fontStretch: "115%", lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>
+                    <div style={{ marginTop: 8, fontSize: 28, fontWeight: 800, fontStretch: "115%", lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>
                       {value}
                     </div>
                   </div>
@@ -1591,7 +1590,7 @@ export default function EvenimentePage() {
             }}
           >
             <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12 }}>
-              <div style={{ fontSize: 22, fontWeight: 800, fontStretch: "125%" }}>URMEAZĂ DROP-URI</div>
+              <div style={{ fontSize: 18, fontWeight: 800, fontStretch: "125%" }}>URMEAZĂ DROP-URI</div>
               <div className={MONO} style={{ fontSize: 11, letterSpacing: ".14em", color: "#8E87A8" }}>
                 {drops.filter((e) => (e.dropIn ?? 0) - t < 604800).length} ÎN 7 ZILE
               </div>
@@ -1621,7 +1620,7 @@ export default function EvenimentePage() {
                   />
                 </div>
                 <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: 18, fontWeight: 800, fontStretch: "112%", lineHeight: 1.15 }}>
+                  <div style={{ fontSize: 16, fontWeight: 800, fontStretch: "112%", lineHeight: 1.2 }}>
                     {dropMain.name}
                   </div>
                   <div className={MONO} style={{ marginTop: 4, fontSize: 11.5, color: "#A9A3BE" }}>
@@ -1641,7 +1640,7 @@ export default function EvenimentePage() {
                       textAlign: "center",
                     }}
                   >
-                    <div style={{ fontSize: 32, fontWeight: 800, fontStretch: "112%", lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>
+                    <div style={{ fontSize: 24, fontWeight: 800, fontStretch: "112%", lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>
                       {p2(v)}
                     </div>
                     <div className={MONO} style={{ marginTop: 6, fontSize: 10, letterSpacing: ".14em", color: "#8E87A8" }}>
@@ -1726,7 +1725,7 @@ export default function EvenimentePage() {
         </section>
 
         {/* HARTA LIVE */}
-        <section id="harta" className="ev-pad" style={{ paddingTop: 80 }}>
+        <section id="harta" className="ev-pad" style={{ paddingTop: 56 }}>
           <div className="ev-split" style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 24 }}>
             {sectionTitle("Unde se întâmplă acum", "HARTA LIVE")}
             <div className={MONO} style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 12, letterSpacing: ".12em", color: "#C9C3DB" }}>
@@ -1737,9 +1736,9 @@ export default function EvenimentePage() {
           </div>
           <div className="ev-map" style={{ marginTop: 24, display: "grid", gap: 24 }}>
             <div
+              className="ev-mapbox"
               style={{
                 position: "relative",
-                height: 640,
                 borderRadius: 28,
                 overflow: "hidden",
                 background:
@@ -1747,7 +1746,7 @@ export default function EvenimentePage() {
                 boxShadow: "inset 0 0 0 1px rgba(255,255,255,.07)",
               }}
             >
-              <RoLiveMap data={mapData} style={{ position: "absolute", inset: 0 }} />
+              {mapNode}
               <div
                 className={MONO}
                 style={{ position: "absolute", left: 24, top: 22, fontSize: 11, letterSpacing: ".16em", color: "#8E87A8", pointerEvents: "none" }}
@@ -1783,12 +1782,12 @@ export default function EvenimentePage() {
               </div>
             </div>
             <div style={{ borderRadius: 28, background: "#110D1E", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.07)", padding: 28 }}>
-              <div style={{ fontSize: 22, fontWeight: 800, fontStretch: "125%" }}>CEREREA ÎN TIMP REAL</div>
+              <div style={{ fontSize: 18, fontWeight: 800, fontStretch: "125%" }}>CEREREA ÎN TIMP REAL</div>
               <div className={MONO} style={{ marginTop: 6, fontSize: 11, letterSpacing: ".1em", lineHeight: 1.5, color: "#8E87A8" }}>
                 OAMENI PE PAGINA EVENIMENTULUI, ACUM
               </div>
               <div style={{ marginTop: 14, display: "flex", flexDirection: "column" }}>
-                {byWatch.slice(0, 7).map((e, k) => (
+                {byWatch.slice(0, 5).map((e, k) => (
                   <div
                     key={e.id}
                     style={{
@@ -1833,7 +1832,7 @@ export default function EvenimentePage() {
         </section>
 
         {/* MERGI CU GAȘCA */}
-        <section id="gasca" className="ev-pad" style={{ paddingTop: 80 }}>
+        <section id="gasca" className="ev-pad" style={{ paddingTop: 56 }}>
           <div className="ev-split" style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 24 }}>
             {sectionTitle("Cumpărare în grup · plată împărțită", "MERGI CU GAȘCA")}
             <div className={MONO} style={{ fontSize: 12, letterSpacing: ".12em", color: "#A9A3BE" }}>
@@ -1856,7 +1855,7 @@ export default function EvenimentePage() {
                   <div className={MONO} style={{ fontSize: 11, letterSpacing: ".16em", color: ICE }}>
                     GAȘCA TA
                   </div>
-                  <div style={{ marginTop: 10, fontSize: 28, fontWeight: 800, fontStretch: "125%", lineHeight: 1 }}>
+                  <div style={{ marginTop: 10, fontSize: 21, fontWeight: 800, fontStretch: "125%", lineHeight: 1.05 }}>
                     4 OAMENI,
                     <br />O SINGURĂ COMANDĂ
                   </div>
@@ -2049,7 +2048,7 @@ export default function EvenimentePage() {
                 <div className={MONO} style={{ fontSize: 11, letterSpacing: ".16em", color: "#FF7AC0" }}>
                   PACHET COMPLET · PE PERSOANĂ
                 </div>
-                <div style={{ marginTop: 10, fontSize: 28, fontWeight: 800, fontStretch: "125%", lineHeight: 1 }}>
+                <div style={{ marginTop: 10, fontSize: 21, fontWeight: 800, fontStretch: "125%", lineHeight: 1.05 }}>
                   BILET + DRUM + CAZARE
                 </div>
               </div>
@@ -2083,7 +2082,7 @@ export default function EvenimentePage() {
                   <div className={MONO} style={{ fontSize: 10.5, letterSpacing: ".14em", color: "#8E87A8" }}>
                     PE PERSOANĂ
                   </div>
-                  <div style={{ marginTop: 4, fontSize: 40, fontWeight: 800, fontStretch: "115%", lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>
+                  <div style={{ marginTop: 4, fontSize: 30, fontWeight: 800, fontStretch: "115%", lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>
                     {share} LEI
                   </div>
                 </div>
@@ -2126,7 +2125,7 @@ export default function EvenimentePage() {
         </section>
 
         {/* CALENDAR */}
-        <section id="calendar" className="ev-pad" style={{ paddingTop: 80 }}>
+        <section id="calendar" className="ev-pad" style={{ paddingTop: 56 }}>
           <div className="ev-split" style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 24, flexWrap: "wrap" }}>
             {sectionTitle("Vara 2027", "CALENDAR")}
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -2321,7 +2320,7 @@ export default function EvenimentePage() {
               <div className={MONO} style={{ fontSize: 12, letterSpacing: ".18em", color: "#FF7AC0" }}>
                 {WD[selDate.getDay()]}
               </div>
-              <div style={{ marginTop: 8, fontSize: 48, fontWeight: 800, fontStretch: "125%", lineHeight: 0.95, letterSpacing: "-.02em" }}>
+              <div style={{ marginTop: 8, fontSize: 32, fontWeight: 800, fontStretch: "125%", lineHeight: 0.95, letterSpacing: "-.02em" }}>
                 {day} {MON[month].toUpperCase()}
               </div>
               <div className={MONO} style={{ marginTop: 10, fontSize: 12, letterSpacing: ".1em", color: "#A9A3BE" }}>
@@ -2405,7 +2404,7 @@ export default function EvenimentePage() {
         </section>
 
         {/* TOATE EVENIMENTELE */}
-        <section id="evenimente" className="ev-pad" style={{ paddingTop: 80 }}>
+        <section id="evenimente" className="ev-pad" style={{ paddingTop: 56 }}>
           <div className="ev-split" style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 24, flexWrap: "wrap" }}>
             {sectionTitle(
               `${pluralEvents(filtered.length)} · iunie – septembrie 2027`,
@@ -2603,7 +2602,7 @@ export default function EvenimentePage() {
                 </div>
                 <div style={{ padding: "16px 10px 10px", display: "flex", flexDirection: "column", gap: 12, flex: 1 }}>
                   <div>
-                    <div style={{ fontSize: 18, fontWeight: 800, fontStretch: "112%", lineHeight: 1.15 }}>
+                    <div style={{ fontSize: 16, fontWeight: 800, fontStretch: "112%", lineHeight: 1.2 }}>
                       {e.name}
                     </div>
                     <div className={MONO} style={{ marginTop: 6, fontSize: 12, color: "#A9A3BE" }}>
@@ -2634,8 +2633,7 @@ export default function EvenimentePage() {
                         flex: "none",
                         background: e.sDot,
                         color: e.sDot,
-                        animation: e.sPulse ? "evPulse 1.8s ease-out infinite" : undefined,
-                      }}
+                        }}
                     />
                     {e.sLabel}
                   </div>
@@ -2647,7 +2645,7 @@ export default function EvenimentePage() {
                       <div className={MONO} style={{ fontSize: 10, letterSpacing: ".14em", color: "#8E87A8" }}>
                         {e.priceLabel}
                       </div>
-                      <div style={{ marginTop: 3, fontSize: 22, fontWeight: 800, fontStretch: "115%", lineHeight: 1 }}>
+                      <div style={{ marginTop: 3, fontSize: 19, fontWeight: 800, fontStretch: "115%", lineHeight: 1 }}>
                         {e.priceVal}
                       </div>
                     </div>
@@ -2675,7 +2673,7 @@ export default function EvenimentePage() {
         </section>
 
         {/* ORGANIZATORI */}
-        <section id="organizatori" className="ev-pad" style={{ paddingTop: 80 }}>
+        <section id="organizatori" className="ev-pad" style={{ paddingTop: 56 }}>
           <div
             className="ev-org"
             style={{
@@ -2703,7 +2701,7 @@ export default function EvenimentePage() {
                 <br />
                 VINDE-L PE <span style={{ color: PINK }}>EPS</span>.
               </div>
-              <p style={{ margin: "24px 0 0", maxWidth: 640, fontSize: 18, lineHeight: 1.55, color: "#D6D1E6" }}>
+              <p style={{ margin: "20px 0 0", maxWidth: 640, fontSize: 16, lineHeight: 1.55, color: "#D6D1E6" }}>
                 Același motor care ține on-sale-urile Beach, Please! și Nibiru:
                 coadă corectă, prețuri pe trepte, plată în rate și revânzare la
                 preț fix. Pentru orice organizator, de la 50 de locuri la 50.000.
