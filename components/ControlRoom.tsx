@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@vercel/analytics";
 import { Controls } from "./Controls";
 import { FanCard } from "./FanCard";
 import { CHART_SERIES, LiveChart } from "./LiveChart";
@@ -70,7 +71,16 @@ export function ControlRoom() {
           running={sim.running}
           speed={sim.speed}
           onPatch={sim.patchConfig}
-          onProtections={(protections) => sim.setProtections(protections)}
+          onProtections={(protections) => {
+            if (
+              !protections.fairQueue &&
+              !protections.antiBot &&
+              !protections.idempotentPayments
+            ) {
+              track("consola_fara_protectii");
+            }
+            sim.setProtections(protections);
+          }}
           onStart={sim.start}
           onPause={sim.pause}
           onReset={sim.reset}

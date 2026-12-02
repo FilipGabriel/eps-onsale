@@ -127,3 +127,9 @@ mers înainte. Aici sunt toate.
 33. **„În fața ta" e poziția fanului**, nu coada globală. Numărul total din
     sală a rămas pe pagină, dar ca linie explicată: crește cât timp mai sosesc
     oameni, fără să schimbe poziția ta.
+
+34. **`.npmrc` cu `legacy-peer-deps=true`.** `@vercel/analytics` declară un
+    peer opțional de `@sveltejs/vite-plugin-svelte`, care cere vite 8, în timp
+    ce vitest ține proiectul pe vite 7. Fără fișierul ăsta instalarea cade cu
+    ERESOLVE — și ar cădea și build-ul de pe Vercel, care rulează `npm install`
+    cu aceleași reguli.

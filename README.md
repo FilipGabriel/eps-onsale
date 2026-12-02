@@ -100,6 +100,25 @@ albastru pe coadă, verde pe vânzări, roșu pe erori. Justificarea e reală:
 suprafețe, două limbaje, amândouă intenționate. Graficul în trepte al prețului
 cu pastila roz „Tu ești aici” e împrumutat direct de pe homepage-ul lor.
 
+## Analitică
+
+Vercel Web Analytics e montat în `app/layout.tsx` (`<Analytics />` din
+`@vercel/analytics/next`). Dă vizite pe fiecare rută, deci pâlnia se citește
+direct: `/` → `/coada` → `/checkout` → `/bilet`, plus cine deschide
+`/consola`. Peste asta sunt șase evenimente proprii:
+
+| Eveniment | Când se trimite |
+|---|---|
+| `intra_in_coada` | fanul apasă „intră în sala de așteptare" (cu categoria și prețul) |
+| `admis_la_checkout` | poziția a ajuns la zero și există stoc |
+| `stoc_epuizat_revanzare` | poziția a ajuns la zero, dar stocul s-a terminat |
+| `plata_confirmata` | webhook-ul a întors `captured` (bilete, total, rate) |
+| `dublura_oprita` | a doua trimitere a aceleiași comenzi a fost deduplicată |
+| `consola_fara_protectii` | cineva a apăsat „Scoate protecțiile" în consolă |
+
+Trebuie activat o dată din dashboard: proiect → tab-ul Analytics → Enable.
+Datele apar doar din vizite reale pe domeniul de producție.
+
 ## Ce aș tăia și ce aș construi mai departe
 
 **Aș tăia:** sliderele de public și durată (un operator nu reglează publicul,
