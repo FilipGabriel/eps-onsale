@@ -19,6 +19,7 @@ import {
   askAi,
   buildEvents,
   buildMapData,
+  GEO,
   countdown,
   firstDayWithEvent,
   fmt,
@@ -35,6 +36,23 @@ const MONTHS = [5, 6, 7, 8];
 
 /** Custom element: harta își aduce singură d3 și geometria, de pe CDN. */
 const RoLiveMap = "ro-live-map" as unknown as React.ElementType;
+
+/** Ticăie singură, izolat: doar cifra dinăuntru se re-randează. */
+function Ticking({
+  render,
+  every = 1000,
+}: {
+  render: (t: number) => React.ReactNode;
+  every?: number;
+}) {
+  const [t, setT] = useState(0);
+  useEffect(() => {
+    const started = performance.now();
+    const id = setInterval(() => setT((performance.now() - started) / 1000), every);
+    return () => clearInterval(id);
+  }, [every]);
+  return <>{render(t)}</>;
+}
 
 function Dot({ color = PINK }: { color?: string }) {
   return (
@@ -245,19 +263,18 @@ export default function EvenimentePage() {
   const [q, setQ] = useState("");
   const [sq, setSq] = useState("");
   const [thinking, setThinking] = useState(false);
+  const [mapOn, setMapOn] = useState(false);
   const [pB, setPB] = useState(0);
   const [pT, setPT] = useState(0);
   const [pC, setPC] = useState(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => {
-    const started = performance.now();
-    const id = setInterval(() => setT((performance.now() - started) / 1000), 1000);
-    return () => {
-      clearInterval(id);
+  useEffect(
+    () => () => {
       if (timer.current) clearTimeout(timer.current);
-    };
-  }, []);
+    },
+    [],
+  );
 
   const all = useMemo(() => buildEvents(0), []);
   const filtered = all.filter(
@@ -289,13 +306,14 @@ export default function EvenimentePage() {
     .filter((e) => e.status === "drop")
     .sort((a, b) => (a.dropIn ?? 0) - (b.dropIn ?? 0));
   const dropMain = drops[0];
-  const dropRem = Math.max(0, (dropMain?.dropIn ?? 0) - t);
-  const dropBoxes: [number, string][] = [
-    [Math.floor(dropRem / 86400), "ZILE"],
-    [Math.floor((dropRem % 86400) / 3600), "ORE"],
-    [Math.floor((dropRem % 3600) / 60), "MIN"],
-    [Math.floor(dropRem % 60), "SEC"],
-  ];
+  const dropUnits: ["ZILE", "ORE", "MIN", "SEC"] = ["ZILE", "ORE", "MIN", "SEC"];
+  const dropValue = (t: number, unit: string) => {
+    const r = Math.max(0, (dropMain?.dropIn ?? 0) - t);
+    if (unit === "ZILE") return Math.floor(r / 86400);
+    if (unit === "ORE") return Math.floor((r % 86400) / 3600);
+    if (unit === "MIN") return Math.floor((r % 3600) / 60);
+    return Math.floor(r % 60);
+  };
 
   // Calendar
   const first = new Date(2027, month, 1);
@@ -322,7 +340,6 @@ export default function EvenimentePage() {
   // Gașca
   const share =
     TICKET_OPTIONS[pB].p + TRANSPORT_OPTIONS[pT].p + STAY_OPTIONS[pC].p;
-  const hold = 899 - Math.floor(t % 900);
 
   const optionRow = (
     options: { l: string; s: string; p: number }[],
@@ -415,7 +432,6 @@ export default function EvenimentePage() {
 
   return (
     <div className="nb-root ev-root">
-      <Script src="/ro-live-map.js" strategy="afterInteractive" />
       <div className="ev-page">
         {/* HEADER */}
         <header className="ev-header ev-pad">
@@ -641,28 +657,25 @@ export default function EvenimentePage() {
           <span style={{ color: "#4A4460" }}>/</span>
           <span>
             <span style={{ color: "#F4F1FA" }}>
-              {drops.filter((e) => (e.dropIn ?? 0) - t < 604800).length}
+              {drops.filter((e) => (e.dropIn ?? 0) < 604800).length}
             </span>{" "}
             drop-uri în 7 zile
           </span>
           <span style={{ color: "#4A4460" }}>/</span>
           <span>
             <span style={{ color: "#F4F1FA", fontVariantNumeric: "tabular-nums" }}>
-              {fmt(48212 + Math.floor(t * 3.3))}
+              <Ticking render={(t) => fmt(48212 + Math.floor(t * 3.3))} />
             </span>{" "}
             bilete vândute azi
           </span>
           <span style={{ color: "#4A4460" }}>/</span>
           <span>
             <span style={{ color: ICE, fontVariantNumeric: "tabular-nums" }}>
-              {fmt(2163 + Math.floor(t * 1.4))}
+              <Ticking render={(t) => fmt(2163 + Math.floor(t * 1.4))} />
             </span>{" "}
             boți opriți
           </span>
-          <span style={{ color: "#4A4460" }}>/</span>
-          <span>
-            <span style={{ color: "#F4F1FA" }}>0</span> bilete revândute peste preț
-          </span>
+
         </div>
 
         {/* PENTRU TINE */}
@@ -730,7 +743,7 @@ export default function EvenimentePage() {
               </div>
               <div
                 className={`${MONO} ev-hide-md`}
-                style={{ display: "flex", gap: 6, fontSize: 11, letterSpacing: ".08em", color: "#D6D1E6" }}
+                style={{ display: "none", gap: 6, fontSize: 11, letterSpacing: ".08em", color: "#D6D1E6" }}
               >
                 {[
                   ["#1", "SORA NOAPTE"],
@@ -754,26 +767,25 @@ export default function EvenimentePage() {
           <div
             className="ev-aibar"
             style={{
-              marginTop: 28,
+              marginTop: 24,
               boxSizing: "border-box",
-              border: "1.5px solid transparent",
-              background:
-                "linear-gradient(#120E20,#120E20) padding-box, linear-gradient(90deg,#FF2D95,#8B6CFF 50%,#8FD3FF) border-box",
-              boxShadow: "0 30px 80px -40px rgba(255,45,149,.6)",
+              borderRadius: 999,
+              background: "#120E20",
+              boxShadow: "inset 0 0 0 1px rgba(255,255,255,.12)",
               display: "flex",
               alignItems: "center",
-              gap: 16,
-              padding: "0 9px 0 28px",
+              gap: 10,
+              padding: "0 8px 0 20px",
             }}
           >
-            <span style={{ fontSize: 22, color: "#FF6DB4" }}>✦</span>
+            <span style={{ fontSize: 15, color: "#FF6DB4", flex: "none" }}>✦</span>
             <input
               value={q}
               onChange={(event) => setQ(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key === "Enter") submit(q);
               }}
-              placeholder="Descrie ieșirea: „ceva chill în Cluj vineri, sub 100 lei”"
+              placeholder="Descrie ce vrei să faci"
               style={{
                 flex: 1,
                 minWidth: 0,
@@ -783,34 +795,31 @@ export default function EvenimentePage() {
                 outline: "none",
                 color: "#F4F1FA",
                 fontFamily: "inherit",
-                fontSize: 17,
-                fontWeight: 500,
+                fontSize: 15,
               }}
             />
             <button
               type="button"
               onClick={() => submit(q)}
               style={{
-                height: 56,
-                padding: "0 28px",
+                height: 40,
+                padding: "0 18px",
                 borderRadius: 999,
                 background: PINK,
                 color: "#fff",
                 display: "flex",
                 alignItems: "center",
-                gap: 10,
-                fontSize: 15,
+                gap: 8,
+                fontSize: 12,
                 fontWeight: 800,
-                fontStretch: "115%",
-                letterSpacing: ".04em",
+                letterSpacing: ".06em",
                 cursor: "pointer",
                 border: "none",
                 fontFamily: "inherit",
                 whiteSpace: "nowrap",
-                boxShadow: "inset 0 1px 0 rgba(255,255,255,.35)",
               }}
             >
-              CAUTĂ CU AI <span style={{ fontSize: 18 }}>→</span>
+              CAUTĂ <span style={{ fontSize: 14 }}>→</span>
             </button>
           </div>
 
@@ -975,37 +984,23 @@ export default function EvenimentePage() {
                         {`${WD[tp.s.getDay()]} ${tp.s.getDate()} ${MON[tp.s.getMonth()].toUpperCase()} · ${tp.time} · ${tp.venue.toUpperCase()}, ${tp.city.toUpperCase()}`}
                       </div>
                     </div>
-                    <div
+                    <span
+                      className={MONO}
                       style={{
-                        position: "relative",
-                        width: 74,
-                        height: 74,
                         flex: "none",
-                        borderRadius: "50%",
-                        background: `conic-gradient(${PINK} 0 ${tp.m}%, rgba(255,255,255,.08) ${tp.m}% 100%)`,
-                        boxShadow: "0 0 40px rgba(255,45,149,.35)",
+                        padding: "8px 12px",
+                        borderRadius: 999,
+                        background: "rgba(255,45,149,.12)",
+                        boxShadow: "inset 0 0 0 1px rgba(255,45,149,.45)",
+                        color: "#FF6DB4",
+                        fontSize: 11,
+                        fontWeight: 700,
+                        letterSpacing: ".1em",
+                        whiteSpace: "nowrap",
                       }}
                     >
-                      <div
-                        style={{
-                          position: "absolute",
-                          inset: 8,
-                          borderRadius: "50%",
-                          background: "#110D1E",
-                          display: "flex",
-                          flexDirection: "column",
-                          alignItems: "center",
-                          justifyContent: "center",
-                        }}
-                      >
-                        <div style={{ fontSize: 20, fontWeight: 800, fontStretch: "112%", lineHeight: 1 }}>
-                          {tp.m}%
-                        </div>
-                        <div className={MONO} style={{ marginTop: 4, fontSize: 9, letterSpacing: ".16em", color: "#A9A3BE" }}>
-                          MATCH
-                        </div>
-                      </div>
-                    </div>
+                      {tp.m}% MATCH
+                    </span>
                   </div>
 
                   <div className={MONO} style={{ marginTop: 28, fontSize: 11, letterSpacing: ".16em", color: "#8E87A8" }}>
@@ -1503,9 +1498,9 @@ export default function EvenimentePage() {
               </div>
               <div style={{ marginTop: 32, display: "flex", gap: 44, flexWrap: "wrap" }}>
                 {[
-                  ["În coadă acum", fmt(queueAt(t))],
-                  ["Intră pe secundă", "250"],
-                  ["Bilete rămase", fmt(37617 - 7 * Math.floor(t % 900))],
+                  ["În coadă acum", <Ticking key="q" render={(t) => fmt(queueAt(t))} />] as [string, React.ReactNode],
+                  ["Intră pe secundă", "250"] as [string, React.ReactNode],
+                  ["Bilete rămase", <Ticking key="s" render={(t) => fmt(37617 - 7 * Math.floor(t % 900))} />] as [string, React.ReactNode],
                 ].map(([label, value]) => (
                   <div key={label}>
                     <div className={MONO} style={{ fontSize: 11, letterSpacing: ".16em", textTransform: "uppercase", color: "#A9A3BE" }}>
@@ -1595,7 +1590,7 @@ export default function EvenimentePage() {
             <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12 }}>
               <div style={{ fontSize: 18, fontWeight: 800, fontStretch: "125%" }}>URMEAZĂ DROP-URI</div>
               <div className={MONO} style={{ fontSize: 11, letterSpacing: ".14em", color: "#8E87A8" }}>
-                {drops.filter((e) => (e.dropIn ?? 0) - t < 604800).length} ÎN 7 ZILE
+                {drops.filter((e) => (e.dropIn ?? 0) < 604800).length} ÎN 7 ZILE
               </div>
             </div>
             <div
@@ -1632,7 +1627,7 @@ export default function EvenimentePage() {
                 </div>
               </div>
               <div style={{ marginTop: 18, display: "grid", gridTemplateColumns: "repeat(4,minmax(0,1fr))", gap: 8 }}>
-                {dropBoxes.map(([v, l]) => (
+                {dropUnits.map((l) => (
                   <div
                     key={l}
                     style={{
@@ -1644,7 +1639,7 @@ export default function EvenimentePage() {
                     }}
                   >
                     <div style={{ fontSize: 24, fontWeight: 800, fontStretch: "112%", lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>
-                      {p2(v)}
+                      <Ticking render={(t) => p2(dropValue(t, l))} />
                     </div>
                     <div className={MONO} style={{ marginTop: 6, fontSize: 10, letterSpacing: ".14em", color: "#8E87A8" }}>
                       {l}
@@ -1711,7 +1706,7 @@ export default function EvenimentePage() {
                   </div>
                   <div style={{ textAlign: "right" }}>
                     <div className={MONO} style={{ fontSize: 13, fontWeight: 700, color: ICE, fontVariantNumeric: "tabular-nums" }}>
-                      {countdown((d.dropIn ?? 0) - t)}
+                      <Ticking render={(t) => countdown((d.dropIn ?? 0) - t)} />
                     </div>
                     <div className={MONO} style={{ marginTop: 5, fontSize: 10, letterSpacing: ".12em", color: "#C9C3DB", cursor: "pointer" }}>
                       AMINTEȘTE-MI
@@ -1749,13 +1744,60 @@ export default function EvenimentePage() {
                 boxShadow: "inset 0 0 0 1px rgba(255,255,255,.07)",
               }}
             >
-              {mapNode}
-              <div
-                className={MONO}
-                style={{ position: "absolute", left: 24, top: 22, fontSize: 11, letterSpacing: ".16em", color: "#8E87A8", pointerEvents: "none" }}
-              >
-                ROMÂNIA · VARA 2027 · TRECI CU MOUSE-UL PESTE UN ORAȘ
-              </div>
+              {mapOn ? (
+                <>
+                  <Script src="/ro-live-map.js" strategy="afterInteractive" />
+                  {mapNode}
+                  <div
+                    className={MONO}
+                    style={{ position: "absolute", left: 24, top: 22, fontSize: 11, letterSpacing: ".16em", color: "#8E87A8", pointerEvents: "none" }}
+                  >
+                    ROMÂNIA · VARA 2027 · TRECI CU MOUSE-UL PESTE UN ORAȘ
+                  </div>
+                </>
+              ) : (
+                <div
+                  style={{
+                    position: "absolute",
+                    inset: 0,
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 14,
+                    padding: 24,
+                    textAlign: "center",
+                  }}
+                >
+                  <div className={MONO} style={{ fontSize: 11, letterSpacing: ".16em", color: "#8E87A8" }}>
+                    HARTA CERERII · {Object.keys(GEO).length} ORAȘE
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setMapOn(true)}
+                    style={{
+                      height: 48,
+                      padding: "0 24px",
+                      borderRadius: 999,
+                      border: "none",
+                      background: ICE,
+                      color: "#0B0914",
+                      fontFamily: "inherit",
+                      fontSize: 13,
+                      fontWeight: 800,
+                      fontStretch: "115%",
+                      letterSpacing: ".04em",
+                      cursor: "pointer",
+                    }}
+                  >
+                    ARATĂ HARTA LIVE
+                  </button>
+                  <div className={MONO} style={{ fontSize: 10.5, lineHeight: 1.6, color: "#8E87A8", maxWidth: 320 }}>
+                    se încarcă la cerere: d3 plus geometria țării. Clasamentul din
+                    dreapta merge și fără ea.
+                  </div>
+                </div>
+              )}
               <div
                 className={`${MONO} ev-legend`}
                 style={{
@@ -1876,7 +1918,12 @@ export default function EvenimentePage() {
                     LOCURI ȚINUTE
                   </div>
                   <div style={{ marginTop: 4, fontSize: 28, fontWeight: 800, fontStretch: "112%", lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>
-                    {Math.floor(hold / 60)}:{p2(hold % 60)}
+                    <Ticking
+                      render={(t) => {
+                        const h = 899 - Math.floor(t % 900);
+                        return `${Math.floor(h / 60)}:${p2(h % 60)}`;
+                      }}
+                    />
                   </div>
                 </div>
               </div>
