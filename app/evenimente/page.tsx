@@ -215,6 +215,7 @@ function PosterCard({ e }: { e: DerivedEvent }) {
         }}
       />
       <div
+        className="ev-poster-text"
         style={{
           position: "absolute",
           left: 16,
@@ -941,6 +942,7 @@ export default function EvenimentePage() {
                     </div>
                   </div>
                   <div
+                    className="ev-poster-text"
                     style={{
                       position: "absolute",
                       left: 20,
@@ -1355,6 +1357,7 @@ export default function EvenimentePage() {
                         {e.tag}
                       </div>
                       <div
+                        className="ev-poster-text"
                         style={{
                           position: "absolute",
                           left: 14,
