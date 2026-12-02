@@ -9,7 +9,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { track } from "@vercel/analytics";
 import { queueLength } from "@/lib/engine/queue";
 import { useSimulation, type Simulation } from "@/lib/useSimulation";
 
@@ -207,10 +206,6 @@ export function SimProvider({ children }: { children: React.ReactNode }) {
     // trebuie sa fie 8 minute de checkout, nu 30 de secunde la 15x.
     const enough = state.stockRemaining >= fan.quantity;
     if (enough) setSpeed(1);
-    track(enough ? "admis_la_checkout" : "stoc_epuizat_revanzare", {
-      pozitie_initiala: fan.startPosition,
-      categorie: fan.category.id,
-    });
     setFan((prev) => {
       if (prev.stage !== "queue") return prev;
       const enough = state.stockRemaining >= prev.quantity;
@@ -247,11 +242,6 @@ export function SimProvider({ children }: { children: React.ReactNode }) {
         }),
       });
       const data = (await response.json()) as { token: string };
-      track("intra_in_coada", {
-        categorie: category.id,
-        pret: category.price,
-        val_nou: freshWave,
-      });
       setFan({
         ...INITIAL,
         category,
@@ -309,7 +299,6 @@ export function SimProvider({ children }: { children: React.ReactNode }) {
     }
 
     if (data.deduplicated) {
-      track("dublura_oprita", { bilete: fan.quantity });
       setFan((prev) => ({
         ...prev,
         duplicateBlocked: prev.duplicateBlocked + 1,
@@ -332,12 +321,6 @@ export function SimProvider({ children }: { children: React.ReactNode }) {
       }),
     });
     const verdict = (await hook.json()) as { state: string; detail: string };
-    track("plata_confirmata", {
-      bilete: fan.quantity,
-      total: fan.category.price * fan.quantity,
-      rate: fan.installments,
-      categorie: fan.category.id,
-    });
 
     setFan((prev) => ({
       ...prev,

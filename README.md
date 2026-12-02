@@ -103,21 +103,18 @@ cu pastila roz „Tu ești aici” e împrumutat direct de pe homepage-ul lor.
 ## Analitică
 
 Vercel Web Analytics e montat în `app/layout.tsx` (`<Analytics />` din
-`@vercel/analytics/next`). Dă vizite pe fiecare rută, deci pâlnia se citește
-direct: `/` → `/coada` → `/checkout` → `/bilet`, plus cine deschide
-`/consola`. Peste asta sunt șase evenimente proprii:
+`@vercel/analytics/next`) și dă vizite pe fiecare rută. Fiindcă fluxul e
+împărțit pe rute reale, pâlnia se citește direct din panoul Pages, fără niciun
+eveniment:
 
-| Eveniment | Când se trimite |
-|---|---|
-| `intra_in_coada` | fanul apasă „intră în sala de așteptare" (cu categoria și prețul) |
-| `admis_la_checkout` | poziția a ajuns la zero și există stoc |
-| `stoc_epuizat_revanzare` | poziția a ajuns la zero, dar stocul s-a terminat |
-| `plata_confirmata` | webhook-ul a întors `captured` (bilete, total, rate) |
-| `dublura_oprita` | a doua trimitere a aceleiași comenzi a fost deduplicată |
-| `consola_fara_protectii` | cineva a apăsat „Scoate protecțiile" în consolă |
+`/` (eveniment) → `/coada` (a intrat în sala de așteptare) → `/checkout`
+(a fost admis) → `/bilet` (a plătit). Separat, `/consola` arată câți au vrut
+să vadă ce e în spate.
 
-Trebuie activat o dată din dashboard: proiect → tab-ul Analytics → Enable.
-Datele apar doar din vizite reale pe domeniul de producție.
+Custom events (`track()`) sunt o funcție de plan Pro — pe Hobby apelul întoarce
+200 și e ignorat — deci nu există în cod: ar fi fost un POST la fiecare pas,
+degeaba. Pentru partea de server, apelurile către `/api/*` se văd în tab-ul
+Logs al proiectului, care nu depinde de plan.
 
 ## Ce aș tăia și ce aș construi mai departe
 
