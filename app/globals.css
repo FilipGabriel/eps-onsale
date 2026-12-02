@@ -1,0 +1,283 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #ffffff;
+  --paper-2: #f6f4f1;
+  --ink: #0e1116;
+  --ink-soft: #5b6472;
+  --hairline: #e6e2dc;
+
+  --pink: #ff2e93;
+  --pink-pale: #ffc2dd;
+  --sky: #b8dcf0;
+  --navy: #1d1247;
+
+  --console: #0e1116;
+  --console-2: #161c24;
+  --console-line: #263141;
+  --console-ink: #e8edf4;
+  --console-soft: #8c9bb0;
+  --amber: #ffb000;
+  --blue: #5aa9ff;
+  --green: #35c28f;
+  --red: #ff5c5c;
+
+  --r-card: 24px;
+  --r-inner: 16px;
+  --r-pill: 999px;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-hairline: var(--hairline);
+  --color-pink: var(--pink);
+  --color-pink-pale: var(--pink-pale);
+  --color-sky: var(--sky);
+  --color-navy: var(--navy);
+  --color-console: var(--console);
+  --color-console-2: var(--console-2);
+  --color-console-line: var(--console-line);
+  --color-console-ink: var(--console-ink);
+  --color-console-soft: var(--console-soft);
+  --color-amber: var(--amber);
+  --color-blue: var(--blue);
+  --color-green: var(--green);
+  --color-red: var(--red);
+  --font-display: var(--font-display);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-mono);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.display {
+  font-family: var(--font-display), system-ui, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  font-weight: 800;
+  line-height: 0.95;
+}
+
+.mono {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.pill {
+  border-radius: var(--r-pill);
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 22px;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--hairline);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  margin-top: -7px;
+  height: 18px;
+  width: 18px;
+  border-radius: 999px;
+  background: var(--pink);
+  border: 3px solid #fff;
+  box-shadow: 0 1px 4px rgba(14, 17, 22, 0.25);
+}
+
+input[type="range"]::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--hairline);
+}
+
+input[type="range"]::-moz-range-thumb {
+  height: 14px;
+  width: 14px;
+  border: 3px solid #fff;
+  border-radius: 999px;
+  background: var(--pink);
+}
+
+/* === Design handoff „Promenada Nibiru dark" — animații decorative === */
+@keyframes nbSpin { to { transform: rotate(360deg) } }
+@keyframes nbSpinRev { to { transform: rotate(-360deg) } }
+@keyframes nbDrift1 { 0% { transform: translate(0,0) scale(1) } 100% { transform: translate(160px,80px) scale(1.25) } }
+@keyframes nbDrift2 { 0% { transform: translate(0,0) scale(1.1) } 100% { transform: translate(-140px,-60px) scale(.9) } }
+@keyframes nbMarquee { to { transform: translateX(-50%) } }
+@keyframes nbPulse { 0% { box-shadow: 0 0 0 0 rgba(255,45,149,.75) } 100% { box-shadow: 0 0 0 12px rgba(255,45,149,0) } }
+@keyframes nbPulseIce { 0% { box-shadow: 0 0 0 0 rgba(143,211,255,.75) } 100% { box-shadow: 0 0 0 12px rgba(143,211,255,0) } }
+@keyframes nbShine { 0% { transform: translateX(-150%) skewX(-20deg) } 55%,100% { transform: translateX(420%) skewX(-20deg) } }
+@keyframes nbDraw { from { stroke-dashoffset: 700 } to { stroke-dashoffset: 0 } }
+@keyframes nbPing { 0% { transform: scale(1); opacity: .9 } 100% { transform: scale(4); opacity: 0 } }
+@keyframes nbRipple { 0% { transform: scale(.5); opacity: .9 } 100% { transform: scale(1.4); opacity: 0 } }
+@keyframes nbBlink { 0%,100% { opacity: 1 } 50% { opacity: .2 } }
+@keyframes nbHolo { 0% { background-position: 100% 0 } 70%,100% { background-position: 0% 0 } }
+@keyframes nbRise { 0% { transform: translateY(0); opacity: 0 } 15% { opacity: 1 } 100% { transform: translateY(-560px); opacity: 0 } }
+@keyframes nbGlow { 0%,100% { opacity: .55; transform: scale(1) } 50% { opacity: 1; transform: scale(1.08) } }
+
+/* Suprafața fanului: desktop-only, 1440 fix, cu scroll propriu. */
+.nb-root {
+  background: #050409;
+  min-height: 100vh;
+  overflow-x: auto;
+  font-family: var(--font-display), system-ui, sans-serif;
+  color: #F4F1FA;
+}
+.nb-screen {
+  width: 1440px;
+  margin: 0 auto;
+  position: relative;
+  overflow: hidden;
+  background: #0B0914;
+  border-radius: 24px;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.07), 0 60px 140px -40px rgba(0,0,0,.8);
+}
+.nb-mono { font-family: var(--font-jet), ui-monospace, monospace; }
+.nb-tier:hover { background: rgba(255,255,255,.05) !important; }
+.nb-ghost:hover { background: rgba(255,255,255,.06); }
+.nb-qty-off:hover { box-shadow: inset 0 0 0 1px rgba(255,255,255,.4) !important; }
+@media (prefers-reduced-motion: reduce) {
+  .nb-root *, .nb-root *::before, .nb-root *::after { animation: none !important; }
+}
+
+/* === Responsive: design-ul e desenat la 1440, aici îl facem să încapă ===
+   Conținutul se pliază pe coloane, tipografia scalează din clamp(), iar
+   decorul (planetă, inele, dial, wallet pass) se scalează ca bloc, ca să nu
+   își piardă compoziția. */
+.nb-root { overflow-x: hidden; }
+.nb-screen { width: min(1440px, 100%); }
+
+.nb-pad { padding: 24px 40px 64px; }
+@media (max-width: 1100px) { .nb-pad { padding: 20px 24px 56px; } }
+@media (max-width: 760px) { .nb-pad { padding: 14px 16px 44px; } }
+
+/* Bara de sus */
+.nb-topbar { min-height: 80px; padding: 0 48px; }
+@media (max-width: 1240px) { .nb-topbar { padding: 0 24px; } }
+@media (max-width: 980px) {
+  .nb-topbar { flex-wrap: wrap; gap: 10px; padding: 12px 16px; min-height: 0; }
+  .nb-step-label { display: none; }
+}
+@media (max-width: 760px) { .nb-chip-demo { display: none; } }
+@media (max-width: 560px) {
+  .nb-topbar { justify-content: center; }
+  .nb-topbar-logo span.nb-logo-text { font-size: 13px; }
+}
+
+/* Hero */
+.nb-hero { height: clamp(360px, 42vw, 580px); --nb-art: 1; }
+.nb-hero-art {
+  position: absolute; inset: 0; width: 1360px; height: 580px;
+  transform-origin: top left; transform: scale(var(--nb-art)); pointer-events: none;
+}
+@media (max-width: 1439px) { .nb-hero { --nb-art: .9; } }
+@media (max-width: 1200px) { .nb-hero { --nb-art: .76; } }
+@media (max-width: 1000px) { .nb-hero { --nb-art: .62; } }
+@media (max-width: 760px) { .nb-hero { --nb-art: .46; } }
+@media (max-width: 520px) { .nb-hero { --nb-art: .34; } }
+.nb-hero-body { padding: clamp(20px, 3.4vw, 48px) clamp(18px, 4.2vw, 60px); }
+
+/* Grid-uri */
+.nb-grid-main { display: grid; grid-template-columns: minmax(0,1fr) 440px; gap: 24px; align-items: stretch; }
+@media (max-width: 1160px) { .nb-grid-main { grid-template-columns: minmax(0,1fr); } }
+
+.nb-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 24px; }
+@media (max-width: 1000px) { .nb-grid-4 { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+@media (max-width: 560px) { .nb-grid-4 { grid-template-columns: minmax(0,1fr); gap: 16px; } }
+
+.nb-guarantees { display: grid; grid-template-columns: 340px repeat(3, minmax(0,1fr)); gap: 24px; align-items: start; padding: 56px 72px 72px; }
+@media (max-width: 1240px) { .nb-guarantees { grid-template-columns: repeat(2, minmax(0,1fr)); padding: 40px 24px 56px; } }
+@media (max-width: 660px) { .nb-guarantees { grid-template-columns: minmax(0,1fr); padding: 28px 16px 40px; } }
+
+.nb-checkout-grid { display: grid; grid-template-columns: minmax(0,1fr) 460px; gap: 28px; align-items: start; padding: 56px 96px 80px; }
+@media (max-width: 1240px) { .nb-checkout-grid { padding: 40px 32px 56px; } }
+@media (max-width: 1100px) { .nb-checkout-grid { grid-template-columns: minmax(0,1fr); } }
+@media (max-width: 660px) { .nb-checkout-grid { padding: 24px 16px 40px; gap: 20px; } }
+.nb-card { padding: clamp(20px, 3.2vw, 44px); }
+
+/* Sala de așteptare */
+.nb-stage { position: relative; height: 800px; overflow: hidden; }
+.nb-dial { position: absolute; left: 50%; top: 50%; width: min(760px, 84vw); aspect-ratio: 1; transform: translate(-50%, -50%); }
+.nb-side-l { position: absolute; left: 72px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 56px; }
+.nb-side-r { position: absolute; right: 72px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 56px; text-align: right; }
+@media (max-width: 1340px) {
+  .nb-stage { height: auto; display: flex; flex-direction: column; align-items: center; gap: 28px; padding: 36px 20px 44px; }
+  .nb-dial { position: relative; left: auto; top: auto; transform: none; width: min(620px, 86vw); order: 1; }
+  .nb-side-l, .nb-side-r {
+    position: static; transform: none; text-align: left; width: 100%;
+    display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 24px;
+  }
+  .nb-side-l { order: 2; }
+  .nb-side-r { order: 3; }
+  .nb-side-r > div { text-align: left; }
+}
+@media (max-width: 560px) {
+  .nb-side-l, .nb-side-r { grid-template-columns: minmax(0,1fr); gap: 18px; }
+}
+
+/* Biletul */
+.nb-ticket-grid { display: grid; grid-template-columns: minmax(0,1fr) 560px; align-items: center; padding: 0 96px; height: 880px; }
+@media (max-width: 1240px) { .nb-ticket-grid { padding: 0 40px; } }
+@media (max-width: 1100px) {
+  .nb-ticket-grid { grid-template-columns: minmax(0,1fr); height: auto; padding: 48px 32px 64px; gap: 40px; }
+}
+@media (max-width: 660px) { .nb-ticket-grid { padding: 32px 16px 48px; } }
+.nb-passwrap { position: relative; height: 880px; perspective: 1600px; --nb-pass: 1; --nb-tart: 1; }
+@media (max-width: 1240px) { .nb-passwrap { --nb-pass: .9; --nb-tart: .85; } }
+@media (max-width: 1100px) { .nb-passwrap { height: 760px; } }
+@media (max-width: 760px) { .nb-passwrap { height: 620px; --nb-pass: .78; --nb-tart: .62; } }
+@media (max-width: 520px) { .nb-passwrap { height: 540px; --nb-pass: .64; --nb-tart: .5; } }
+.nb-ticket-art { transform: translate(-50%, -50%) scale(var(--nb-tart)); left: 50%; top: 50%; }
+
+/* Text fluid */
+.nb-h1-hero { font-size: clamp(40px, 9.6vw, 148px); }
+.nb-h1-ticket { font-size: clamp(38px, 6.4vw, 88px); }
+.nb-h1-checkout { font-size: clamp(32px, 4.6vw, 64px); }
+.nb-total { font-size: clamp(36px, 4.4vw, 60px); }
+.nb-timer { font-size: clamp(56px, 8.6vw, 120px); }
+.nb-dial-num { font-size: clamp(42px, 7.2vw, 124px); }
+.nb-marquee-name { font-size: clamp(30px, 4.4vw, 64px); }
+.nb-tier-name { font-size: clamp(17px, 1.8vw, 22px); }
+.nb-tier-price { font-size: clamp(28px, 3.2vw, 42px); }
+.nb-stat-num { font-size: clamp(34px, 4vw, 56px); }
+.nb-h2 { font-size: clamp(22px, 2.6vw, 34px); }
+.nb-lead { font-size: clamp(15px, 1.5vw, 20px); }
+.nb-qty { width: clamp(46px, 7vw, 64px); height: clamp(46px, 7vw, 64px); }
+
+.nb-dial-word { font-size: clamp(30px, 4.6vw, 76px); }
+
+@media (max-width: 860px) {
+  .nb-dial-chip { font-size: 10px !important; max-width: 88%; text-align: center; }
+}
