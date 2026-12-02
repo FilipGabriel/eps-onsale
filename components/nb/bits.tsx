@@ -186,21 +186,23 @@ export function TopBar({
       </div>
 
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-        <span
-          className={`${MONO} nb-chip-demo`}
+        <Link
+          href="/evenimente"
+          className={`${MONO} nb-ghost nb-chip-demo`}
           style={{
             padding: "8px 12px",
             borderRadius: 999,
-            background: "rgba(255,255,255,.04)",
-            border: "1px solid rgba(255,255,255,.08)",
+            background: "rgba(255,45,149,.1)",
+            border: "1px solid rgba(255,45,149,.4)",
             fontSize: 10,
             letterSpacing: ".12em",
             textTransform: "uppercase",
-            color: "#8E87A8",
+            color: "#FF7AC0",
+            textDecoration: "none",
           }}
         >
-          date simulate
-        </span>
+          toate evenimentele
+        </Link>
         <Link
           href="/consola"
           className={`${MONO} nb-ghost`}

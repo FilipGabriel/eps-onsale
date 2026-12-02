@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Chip, Dot, ICE, MONO, PINK, Shine, TopBar } from "@/components/nb/bits";
@@ -152,6 +153,93 @@ export default function EventPage() {
           />
 
           <div className="nb-pad">
+            <Link
+              href="/evenimente"
+              className="ev-promo"
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 24,
+                flexWrap: "wrap",
+                marginBottom: 24,
+                padding: "clamp(18px, 2.4vw, 28px) clamp(18px, 2.6vw, 32px)",
+                borderRadius: 24,
+                textDecoration: "none",
+                color: "#F4F1FA",
+                background:
+                  "radial-gradient(70% 120% at 100% 0%, rgba(143,211,255,.14), transparent 60%), radial-gradient(60% 120% at 0% 100%, rgba(255,45,149,.18), transparent 60%), #110D1E",
+                boxShadow: "inset 0 0 0 1px rgba(255,255,255,.1)",
+                transition: "box-shadow .25s",
+              }}
+            >
+              <div style={{ minWidth: 0 }}>
+                <div
+                  className={MONO}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 10,
+                    fontSize: 11,
+                    letterSpacing: ".18em",
+                    textTransform: "uppercase",
+                    color: "#FF7AC0",
+                  }}
+                >
+                  <Dot />
+                  EPS · platforma, nu doar festivalul ăsta
+                </div>
+                <div
+                  style={{
+                    marginTop: 12,
+                    fontSize: "clamp(24px, 3.2vw, 40px)",
+                    fontWeight: 800,
+                    fontStretch: "125%",
+                    lineHeight: 1,
+                    letterSpacing: "-.02em",
+                  }}
+                >
+                  EXPLOREAZĂ TOATE EVENIMENTELE
+                </div>
+                <div
+                  style={{
+                    marginTop: 10,
+                    maxWidth: 620,
+                    fontSize: 15,
+                    lineHeight: 1.5,
+                    color: "#C9C3DB",
+                  }}
+                >
+                  18 evenimente din vara 2027, căutare în limbaj natural, hartă
+                  live a cererii, calendar și cumpărare în grup.
+                </div>
+              </div>
+              <span
+                style={{
+                  position: "relative",
+                  overflow: "hidden",
+                  height: 60,
+                  padding: "0 26px",
+                  borderRadius: 999,
+                  background: PINK,
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 12,
+                  fontSize: 15,
+                  fontWeight: 800,
+                  fontStretch: "115%",
+                  letterSpacing: ".04em",
+                  color: "#fff",
+                  whiteSpace: "nowrap",
+                  boxShadow:
+                    "0 20px 50px -16px rgba(255,45,149,.75), inset 0 1px 0 rgba(255,255,255,.35)",
+                }}
+              >
+                <Shine />
+                <span style={{ position: "relative" }}>VEZI TOATE EVENIMENTELE</span>
+                <span style={{ position: "relative", fontSize: 18 }}>→</span>
+              </span>
+            </Link>
             <div
               className="nb-hero"
               style={{

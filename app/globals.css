@@ -281,3 +281,61 @@ input[type="range"]::-moz-range-thumb {
 @media (max-width: 860px) {
   .nb-dial-chip { font-size: 10px !important; max-width: 88%; text-align: center; }
 }
+
+/* === Pagina de evenimente (EPS · descoperire) === */
+@keyframes evSpin { to { transform: rotate(360deg) } }
+@keyframes evSpinRev { to { transform: rotate(-360deg) } }
+@keyframes evDrift1 { 0% { transform: translate(0,0) scale(1) } 100% { transform: translate(140px,70px) scale(1.2) } }
+@keyframes evDrift2 { 0% { transform: translate(0,0) scale(1.1) } 100% { transform: translate(-120px,-50px) scale(.9) } }
+@keyframes evPulse { 0% { box-shadow: 0 0 0 0 currentColor } 100% { box-shadow: 0 0 0 10px rgba(0,0,0,0) } }
+@keyframes evShine { 0% { transform: translateX(-150%) skewX(-20deg) } 55%,100% { transform: translateX(420%) skewX(-20deg) } }
+@keyframes evBlink { 0%,100% { opacity: 1 } 50% { opacity: .25 } }
+
+.ev-root { background: #0B0914; }
+.ev-root input::placeholder { color: #8E87A8; }
+.ev-root a { text-decoration: none; }
+.ev-page { width: min(1440px, 100%); margin: 0 auto; }
+.ev-pad { padding-left: clamp(16px, 2.8vw, 40px); padding-right: clamp(16px, 2.8vw, 40px); }
+
+.ev-header {
+  min-height: 80px; display: flex; align-items: center; gap: 40px;
+  border-bottom: 1px solid rgba(255,255,255,.07);
+}
+@media (max-width: 1100px) { .ev-header { gap: 20px; flex-wrap: wrap; padding-top: 12px; padding-bottom: 12px; } }
+.ev-navlink:hover { color: #F4F1FA !important; background: rgba(255,255,255,.05); }
+.ev-sug:hover { background: rgba(255,45,149,.1) !important; box-shadow: inset 0 0 0 1px rgba(255,45,149,.45) !important; }
+.ev-card:hover { box-shadow: inset 0 0 0 1px rgba(255,255,255,.22), 0 30px 60px -30px rgba(0,0,0,.9) !important; transform: translateY(-4px); }
+.ev-row:hover { box-shadow: inset 0 0 0 1px rgba(255,255,255,.2) !important; }
+.ev-cell:hover { background: rgba(255,255,255,.07) !important; }
+.ev-ticker { overflow-x: auto !important; }
+
+.ev-feed { grid-template-columns: minmax(0,1fr) 500px; }
+@media (max-width: 1280px) { .ev-feed { grid-template-columns: minmax(0,1fr); } }
+.ev-topcard { grid-template-columns: 330px minmax(0,1fr); }
+@media (max-width: 920px) { .ev-topcard { grid-template-columns: minmax(0,1fr); } }
+.ev-live, .ev-map, .ev-cal { grid-template-columns: minmax(0,1fr) 420px; }
+.ev-crew { grid-template-columns: 560px minmax(0,1fr); }
+@media (max-width: 1160px) {
+  .ev-live, .ev-map, .ev-cal, .ev-crew { grid-template-columns: minmax(0,1fr); }
+  .ev-daypanel { position: static !important; }
+}
+.ev-org { grid-template-columns: minmax(0,1fr) auto; }
+@media (max-width: 980px) { .ev-org { grid-template-columns: minmax(0,1fr); gap: 28px !important; } }
+.ev-total { grid-template-columns: auto minmax(0,1fr) auto; }
+@media (max-width: 760px) { .ev-total { grid-template-columns: minmax(0,1fr); gap: 16px !important; } }
+.ev-2 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+@media (max-width: 620px) { .ev-2 { grid-template-columns: minmax(0,1fr); } }
+.ev-4 { grid-template-columns: repeat(4, minmax(0,1fr)); }
+@media (max-width: 1100px) { .ev-4 { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+@media (max-width: 620px) { .ev-4 { grid-template-columns: minmax(0,1fr); } }
+@media (max-width: 860px) { .ev-split { flex-wrap: wrap; } }
+
+.ev-h1 { font-size: clamp(38px, 6vw, 80px); }
+.ev-h2 { font-size: clamp(28px, 3.6vw, 48px); }
+.ev-hero-title { font-size: clamp(38px, 6.4vw, 84px); }
+.ev-org-title { font-size: clamp(30px, 4.6vw, 64px); }
+.ev-ai-text { font-size: clamp(17px, 1.9vw, 24px); }
+@media (max-width: 760px) { .ev-hide-sm { display: none !important; } }
+@media (max-width: 1100px) { .ev-hide-md { display: none !important; } }
+
+.ev-promo:hover { box-shadow: inset 0 0 0 1px rgba(255,45,149,.6), 0 30px 70px -30px rgba(255,45,149,.5) !important; }
